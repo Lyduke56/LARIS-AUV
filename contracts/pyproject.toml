@@ -1,0 +1,13 @@
+[project]
+name = "laris-contracts"
+version = "0.1.0"
+description = "LARIS message contracts (Pydantic v2), source of the generated TypeScript types"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.6"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["laris_contracts"]

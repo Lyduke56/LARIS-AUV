@@ -1,0 +1,1538 @@
+{
+  "title": "LarisContracts",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "AckEnvelope": {
+      "$ref": "#/$defs/AckEnvelope"
+    },
+    "AckMessage": {
+      "$ref": "#/$defs/AckMessage"
+    },
+    "Attitude": {
+      "$ref": "#/$defs/Attitude"
+    },
+    "CombinedOutbreak": {
+      "$ref": "#/$defs/CombinedOutbreak"
+    },
+    "ControlCommand": {
+      "$ref": "#/$defs/ControlCommand"
+    },
+    "CotsMarker": {
+      "$ref": "#/$defs/CotsMarker"
+    },
+    "Detection": {
+      "$ref": "#/$defs/Detection"
+    },
+    "DiveReport": {
+      "$ref": "#/$defs/DiveReport"
+    },
+    "DiveSummary": {
+      "$ref": "#/$defs/DiveSummary"
+    },
+    "EventEnvelope": {
+      "$ref": "#/$defs/EventEnvelope"
+    },
+    "EventMessage": {
+      "$ref": "#/$defs/EventMessage"
+    },
+    "GpsFix": {
+      "$ref": "#/$defs/GpsFix"
+    },
+    "HealthEnvelope": {
+      "$ref": "#/$defs/HealthEnvelope"
+    },
+    "HealthStatus": {
+      "$ref": "#/$defs/HealthStatus"
+    },
+    "PackState": {
+      "$ref": "#/$defs/PackState"
+    },
+    "PostDiveJob": {
+      "$ref": "#/$defs/PostDiveJob"
+    },
+    "ReelState": {
+      "$ref": "#/$defs/ReelState"
+    },
+    "SegmentReport": {
+      "$ref": "#/$defs/SegmentReport"
+    },
+    "ServiceStatus": {
+      "$ref": "#/$defs/ServiceStatus"
+    },
+    "SetpointNudge": {
+      "$ref": "#/$defs/SetpointNudge"
+    },
+    "TelemetryEnvelope": {
+      "$ref": "#/$defs/TelemetryEnvelope"
+    },
+    "TelemetryPayload": {
+      "$ref": "#/$defs/TelemetryPayload"
+    },
+    "ThrusterState": {
+      "$ref": "#/$defs/ThrusterState"
+    },
+    "TopsideEnvelope": {
+      "$ref": "#/$defs/TopsideEnvelope"
+    },
+    "TopsideStatus": {
+      "$ref": "#/$defs/TopsideStatus"
+    }
+  },
+  "$defs": {
+    "AckEnvelope": {
+      "properties": {
+        "type": {
+          "const": "ack",
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/$defs/AckMessage"
+        }
+      },
+      "required": [
+        "type",
+        "data"
+      ],
+      "title": "AckEnvelope",
+      "type": "object"
+    },
+    "AckMessage": {
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "dive_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "command",
+        "ok",
+        "dive_id",
+        "text"
+      ],
+      "title": "AckMessage",
+      "type": "object"
+    },
+    "Attitude": {
+      "properties": {
+        "roll_deg": {
+          "type": "number"
+        },
+        "pitch_deg": {
+          "type": "number"
+        },
+        "yaw_deg": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "roll_deg",
+        "pitch_deg",
+        "yaw_deg"
+      ],
+      "title": "Attitude",
+      "type": "object"
+    },
+    "CombinedOutbreak": {
+      "properties": {
+        "dives": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "total_cots": {
+          "type": "integer"
+        },
+        "combined_area_m2": {
+          "type": "number"
+        },
+        "min_area_m2": {
+          "type": "number"
+        },
+        "density_per_ha": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "threshold_per_ha": {
+          "type": "number"
+        },
+        "upper_per_ha": {
+          "type": "number"
+        },
+        "status": {
+          "enum": [
+            "insufficient_area",
+            "below_threshold",
+            "flag"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "dives",
+        "total_cots",
+        "combined_area_m2",
+        "min_area_m2",
+        "density_per_ha",
+        "threshold_per_ha",
+        "upper_per_ha",
+        "status"
+      ],
+      "title": "CombinedOutbreak",
+      "type": "object"
+    },
+    "ControlCommand": {
+      "properties": {
+        "type": {
+          "enum": [
+            "nudge",
+            "set_mode",
+            "set_mission",
+            "start_transect",
+            "set_standoff",
+            "set_launch_fix",
+            "lamp_override",
+            "heartbeat",
+            "start_dive",
+            "end_dive"
+          ],
+          "type": "string"
+        },
+        "nudge": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SetpointNudge"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "STABILIZE",
+                "TRANSECT",
+                "SURFACE"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "mission": {
+          "anyOf": [
+            {
+              "enum": [
+                "REEF_ASSESSMENT",
+                "COTS_FLAGGING"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "transect_length_m": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "transect_heading_deg": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 360,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "standoff_m": {
+          "anyOf": [
+            {
+              "maximum": 2.0,
+              "minimum": 1.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "launch_lat": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "launch_lon": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "lamp_pct": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "ControlCommand",
+      "type": "object"
+    },
+    "CotsMarker": {
+      "properties": {
+        "track_id": {
+          "type": "integer"
+        },
+        "along_track_m": {
+          "type": "number"
+        },
+        "est_lat": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "est_lon": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source": {
+          "default": "live",
+          "enum": [
+            "live",
+            "sahi"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "track_id",
+        "along_track_m",
+        "est_lat",
+        "est_lon",
+        "source"
+      ],
+      "title": "CotsMarker",
+      "type": "object"
+    },
+    "Detection": {
+      "properties": {
+        "class_id": {
+          "type": "integer"
+        },
+        "label": {
+          "enum": [
+            "healthy_coral",
+            "bleached_coral",
+            "cots",
+            "marine_debris"
+          ],
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "box": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "track_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "range_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "class_id",
+        "label",
+        "confidence",
+        "box",
+        "track_id",
+        "range_m"
+      ],
+      "title": "Detection",
+      "type": "object"
+    },
+    "DiveReport": {
+      "properties": {
+        "dive": {
+          "$ref": "#/$defs/DiveSummary"
+        },
+        "segment_length_m": {
+          "type": "number"
+        },
+        "segments": {
+          "items": {
+            "$ref": "#/$defs/SegmentReport"
+          },
+          "type": "array"
+        },
+        "cots": {
+          "items": {
+            "$ref": "#/$defs/CotsMarker"
+          },
+          "type": "array"
+        },
+        "total_cots": {
+          "type": "integer"
+        },
+        "area_m2": {
+          "type": "number"
+        },
+        "density_per_ha": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "sahi_added": {
+          "default": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "dive",
+        "segment_length_m",
+        "segments",
+        "cots",
+        "total_cots",
+        "area_m2",
+        "density_per_ha",
+        "sahi_added"
+      ],
+      "title": "DiveReport",
+      "type": "object"
+    },
+    "DiveSummary": {
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "started_at": {
+          "type": "number"
+        },
+        "ended_at": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "mission": {
+          "enum": [
+            "REEF_ASSESSMENT",
+            "COTS_FLAGGING"
+          ],
+          "type": "string"
+        },
+        "launch_lat": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "launch_lon": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "transect_heading_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "length_m": {
+          "default": 0.0,
+          "type": "number"
+        },
+        "downloaded": {
+          "default": false,
+          "type": "boolean"
+        },
+        "analysed": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "started_at",
+        "ended_at",
+        "mission",
+        "launch_lat",
+        "launch_lon",
+        "transect_heading_deg",
+        "length_m",
+        "downloaded",
+        "analysed"
+      ],
+      "title": "DiveSummary",
+      "type": "object"
+    },
+    "EventEnvelope": {
+      "properties": {
+        "type": {
+          "const": "event",
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/$defs/EventMessage"
+        }
+      },
+      "required": [
+        "type",
+        "data"
+      ],
+      "title": "EventEnvelope",
+      "type": "object"
+    },
+    "EventMessage": {
+      "properties": {
+        "timestamp": {
+          "type": "number"
+        },
+        "level": {
+          "enum": [
+            "info",
+            "warn",
+            "alarm"
+          ],
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "ends_dive": {
+          "default": false,
+          "type": "boolean"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "timestamp",
+        "level",
+        "code",
+        "text",
+        "ends_dive",
+        "value"
+      ],
+      "title": "EventMessage",
+      "type": "object"
+    },
+    "GpsFix": {
+      "properties": {
+        "timestamp": {
+          "type": "number"
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lon": {
+          "type": "number"
+        },
+        "satellites": {
+          "type": "integer"
+        },
+        "hdop": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "timestamp",
+        "lat",
+        "lon",
+        "satellites",
+        "hdop"
+      ],
+      "title": "GpsFix",
+      "type": "object"
+    },
+    "HealthEnvelope": {
+      "properties": {
+        "type": {
+          "const": "health",
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/$defs/HealthStatus"
+        }
+      },
+      "required": [
+        "type",
+        "data"
+      ],
+      "title": "HealthEnvelope",
+      "type": "object"
+    },
+    "HealthStatus": {
+      "properties": {
+        "timestamp": {
+          "type": "number"
+        },
+        "services": {
+          "items": {
+            "$ref": "#/$defs/ServiceStatus"
+          },
+          "type": "array"
+        },
+        "soc_temp_c": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "hailo_temp_c": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "inference_fps": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "cpu_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "disk_free_gb": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "hailort_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "compass_calibrated": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "stereo_calibration_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "timestamp",
+        "services",
+        "soc_temp_c",
+        "hailo_temp_c",
+        "inference_fps",
+        "cpu_pct",
+        "disk_free_gb",
+        "hailort_version",
+        "model_version",
+        "compass_calibrated",
+        "stereo_calibration_date"
+      ],
+      "title": "HealthStatus",
+      "type": "object"
+    },
+    "PackState": {
+      "properties": {
+        "voltage_v": {
+          "type": "number"
+        },
+        "current_a": {
+          "type": "number"
+        },
+        "energy_wh": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "voltage_v",
+        "current_a",
+        "energy_wh"
+      ],
+      "title": "PackState",
+      "type": "object"
+    },
+    "PostDiveJob": {
+      "properties": {
+        "dive_id": {
+          "type": "integer"
+        },
+        "stage": {
+          "enum": [
+            "idle",
+            "downloading",
+            "sahi",
+            "merging",
+            "heatmap",
+            "done",
+            "failed"
+          ],
+          "type": "string"
+        },
+        "progress": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "dive_id",
+        "stage",
+        "progress",
+        "text"
+      ],
+      "title": "PostDiveJob",
+      "type": "object"
+    },
+    "ReelState": {
+      "properties": {
+        "connected": {
+          "type": "boolean"
+        },
+        "mode": {
+          "enum": [
+            "FOLLOW",
+            "PAY_OUT",
+            "TAKE_UP",
+            "HOLD",
+            "FREE_WHEEL"
+          ],
+          "type": "string"
+        },
+        "payout_m": {
+          "type": "number"
+        },
+        "target_m": {
+          "type": "number"
+        },
+        "tension_n": {
+          "type": "number"
+        },
+        "alarm": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "connected",
+        "mode",
+        "payout_m",
+        "target_m",
+        "tension_n",
+        "alarm"
+      ],
+      "title": "ReelState",
+      "type": "object"
+    },
+    "SegmentReport": {
+      "properties": {
+        "index": {
+          "type": "integer"
+        },
+        "start_m": {
+          "type": "number"
+        },
+        "end_m": {
+          "type": "number"
+        },
+        "est_lat": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "est_lon": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "mean_reef_depth_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "commanded_standoff_m": {
+          "type": "number"
+        },
+        "mean_standoff_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "mean_temp_c": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "mean_do_mg_l": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "healthy_count": {
+          "type": "integer"
+        },
+        "bleached_count": {
+          "type": "integer"
+        },
+        "bleached_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "cots_count": {
+          "type": "integer"
+        },
+        "debris_count": {
+          "type": "integer"
+        },
+        "mean_turbidity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "runoff_flag": {
+          "type": "boolean"
+        },
+        "mean_lamp_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "index",
+        "start_m",
+        "end_m",
+        "est_lat",
+        "est_lon",
+        "mean_reef_depth_m",
+        "commanded_standoff_m",
+        "mean_standoff_m",
+        "mean_temp_c",
+        "mean_do_mg_l",
+        "healthy_count",
+        "bleached_count",
+        "bleached_share",
+        "cots_count",
+        "debris_count",
+        "mean_turbidity",
+        "runoff_flag",
+        "mean_lamp_pct"
+      ],
+      "title": "SegmentReport",
+      "type": "object"
+    },
+    "ServiceStatus": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "up": {
+          "type": "boolean"
+        },
+        "restarts": {
+          "default": 0,
+          "type": "integer"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "name",
+        "up",
+        "restarts",
+        "detail"
+      ],
+      "title": "ServiceStatus",
+      "type": "object"
+    },
+    "SetpointNudge": {
+      "properties": {
+        "surge": {
+          "maximum": 1.0,
+          "minimum": -1.0,
+          "type": "number"
+        },
+        "heave_rate": {
+          "maximum": 1.0,
+          "minimum": -1.0,
+          "type": "number"
+        },
+        "yaw_rate": {
+          "maximum": 1.0,
+          "minimum": -1.0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "surge",
+        "heave_rate",
+        "yaw_rate"
+      ],
+      "title": "SetpointNudge",
+      "type": "object"
+    },
+    "TelemetryEnvelope": {
+      "properties": {
+        "type": {
+          "const": "telemetry",
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/$defs/TelemetryPayload"
+        }
+      },
+      "required": [
+        "type",
+        "data"
+      ],
+      "title": "TelemetryEnvelope",
+      "type": "object"
+    },
+    "TelemetryPayload": {
+      "properties": {
+        "timestamp": {
+          "type": "number"
+        },
+        "frame_id": {
+          "type": "integer"
+        },
+        "mode": {
+          "enum": [
+            "SAFE",
+            "STABILIZE",
+            "TRANSECT",
+            "SURFACE"
+          ],
+          "type": "string"
+        },
+        "mission": {
+          "enum": [
+            "REEF_ASSESSMENT",
+            "COTS_FLAGGING"
+          ],
+          "type": "string"
+        },
+        "dive_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "depth_m": {
+          "maximum": 15.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "commanded_standoff_m": {
+          "type": "number"
+        },
+        "standoff_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "stereo_valid": {
+          "type": "boolean"
+        },
+        "reef_depth_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "speed_mps": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "vo_quality": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "heading_deg": {
+          "exclusiveMaximum": 360.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "attitude": {
+          "$ref": "#/$defs/Attitude"
+        },
+        "tape_in_view": {
+          "type": "boolean"
+        },
+        "tape_offset_px": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "water_temp_c": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "dissolved_oxygen_mg_l": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "internal_humidity_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "drive_pack": {
+          "$ref": "#/$defs/PackState"
+        },
+        "logic_pack": {
+          "$ref": "#/$defs/PackState"
+        },
+        "leak_detected": {
+          "type": "boolean"
+        },
+        "lamp_pct": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "turbidity_rms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "thrusters": {
+          "$ref": "#/$defs/ThrusterState"
+        },
+        "along_track_m": {
+          "type": "number"
+        },
+        "est_lat": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "est_lon": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "cots_count": {
+          "default": 0,
+          "type": "integer"
+        },
+        "area_surveyed_m2": {
+          "default": 0.0,
+          "type": "number"
+        },
+        "failsafe_flags": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detections": {
+          "items": {
+            "$ref": "#/$defs/Detection"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "timestamp",
+        "frame_id",
+        "mode",
+        "mission",
+        "dive_id",
+        "depth_m",
+        "commanded_standoff_m",
+        "standoff_m",
+        "stereo_valid",
+        "reef_depth_m",
+        "speed_mps",
+        "vo_quality",
+        "heading_deg",
+        "attitude",
+        "tape_in_view",
+        "tape_offset_px",
+        "water_temp_c",
+        "dissolved_oxygen_mg_l",
+        "internal_humidity_pct",
+        "drive_pack",
+        "logic_pack",
+        "leak_detected",
+        "lamp_pct",
+        "turbidity_rms",
+        "thrusters",
+        "along_track_m",
+        "est_lat",
+        "est_lon",
+        "cots_count",
+        "area_surveyed_m2",
+        "failsafe_flags",
+        "detections"
+      ],
+      "title": "TelemetryPayload",
+      "type": "object"
+    },
+    "ThrusterState": {
+      "properties": {
+        "v1_pct": {
+          "maximum": 100,
+          "minimum": -100,
+          "type": "number"
+        },
+        "v2_pct": {
+          "maximum": 100,
+          "minimum": -100,
+          "type": "number"
+        },
+        "h1_pct": {
+          "maximum": 100,
+          "minimum": -100,
+          "type": "number"
+        },
+        "h2_pct": {
+          "maximum": 100,
+          "minimum": -100,
+          "type": "number"
+        },
+        "v3_pct": {
+          "maximum": 100,
+          "minimum": -100,
+          "type": "number"
+        }
+      },
+      "required": [
+        "v1_pct",
+        "v2_pct",
+        "h1_pct",
+        "h2_pct",
+        "v3_pct"
+      ],
+      "title": "ThrusterState",
+      "type": "object"
+    },
+    "TopsideEnvelope": {
+      "properties": {
+        "type": {
+          "const": "topside",
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/$defs/TopsideStatus"
+        }
+      },
+      "required": [
+        "type",
+        "data"
+      ],
+      "title": "TopsideEnvelope",
+      "type": "object"
+    },
+    "TopsideStatus": {
+      "properties": {
+        "timestamp": {
+          "type": "number"
+        },
+        "reel": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReelState"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "gps": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GpsFix"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "tether_link_ok": {
+          "type": "boolean"
+        },
+        "map_tiles_loaded": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "timestamp",
+        "reel",
+        "gps",
+        "tether_link_ok",
+        "map_tiles_loaded"
+      ],
+      "title": "TopsideStatus",
+      "type": "object"
+    }
+  }
+}

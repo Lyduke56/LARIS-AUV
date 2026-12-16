@@ -1,0 +1,449 @@
+@import "tailwindcss";
+@import "shadcn/tailwind.css";
+
+/*
+  LARIS ocean theme (THEME.md). Dark only. The view is from inside the water
+  looking up: navy water, light from the surface, cyan for anything you can
+  press. Three layers, each with one job:
+    Ocean      background and surfaces      navy and blue
+    Interface  controls, focus, selection   cyan
+    Meaning    data and status              reserved hues, never decoration
+*/
+@custom-variant dark (&:is(*));
+
+:root {
+  color-scheme: dark;
+
+  /* Ocean (surfaces) */
+  --abyss: #010b16;
+  --deep: #03182b;
+  --panel: #0b2540; /* data colors were checked against this */
+  --panel-raised: #10304f;
+  --popover: #0d2a47;
+  --secondary: #123a5c;
+  --muted: #0f2f4d;
+  --accent: #134166;
+  --sidebar: #061d33;
+  --map-bg: #062440;
+  /* Water column, surface to depth (page background). */
+  --water-0: #0b3d60;
+  --water-1: #083252;
+  --water-2: #062843;
+  --water-3: #041e35;
+  --water-4: #031628;
+  --water-5: #020f1d;
+
+  /* Text: two colors only */
+  --foreground: #e6f6ff;
+  --muted-foreground: #9cc0d6;
+
+  /* Interface (cyan): "you can press this" or "this is selected" */
+  --primary: #22d3ee;
+  --primary-foreground: #032033;
+  --ring: #22d3ee;
+  --border: rgb(125 211 252 / 0.18);
+  --input: rgb(125 211 252 / 0.24);
+  --caustic: #7dd3fc;
+  --light-line: rgb(125 211 252 / 0.12);
+
+  /* Status (reserved): vehicle and link state only, always with icon and word */
+  --status-good: #0aac23;
+  --status-warning: #fbb315;
+  --status-serious: #f18a59;
+  --status-critical: #dc3c3d;
+  --on-status: #03182b; /* dark text on good, warning, serious */
+  --on-critical: #ffffff;
+
+  /* Shape */
+  --radius: 12px;
+  --radius-sm-px: 7px;
+  --radius-md-px: 10px;
+  --radius-lg-px: 12px;
+  --radius-xl-px: 17px;
+  /* Names used by components */
+  --radius-panel: var(--radius-xl-px);
+  --radius-control: var(--radius-md-px);
+  --radius-tag: var(--radius-sm-px);
+
+  /* Motion (src/lib/motion.ts mirrors these) */
+  --dur-quick: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 300ms;
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-drain: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Short names used across components and canvas drawing */
+  --page: var(--deep);
+  --well: var(--sidebar);
+  --rule: var(--border);
+  --ink: var(--foreground);
+  --ink-2: var(--muted-foreground);
+  --signal: var(--primary);
+  --on-signal: var(--primary-foreground);
+
+  /* shadcn tokens */
+  --background: var(--deep);
+  --card: var(--panel);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --destructive: var(--status-critical);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-abyss: var(--abyss);
+  --color-deep: var(--deep);
+  --color-panel: var(--panel);
+  --color-panel-raised: var(--panel-raised);
+  --color-sidebar: var(--sidebar);
+  --color-page: var(--page);
+  --color-well: var(--well);
+  --color-rule: var(--rule);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-signal: var(--signal);
+  --color-on-signal: var(--on-signal);
+  --color-caustic: var(--caustic);
+  --color-on-status: var(--on-status);
+  --color-on-critical: var(--on-critical);
+  --color-status-good: var(--status-good);
+  --color-status-warning: var(--status-warning);
+  --color-status-serious: var(--status-serious);
+  --color-status-critical: var(--status-critical);
+
+  --font-sans: "Geist Variable", "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+  --font-heading: var(--font-sans);
+
+  --radius-sm: var(--radius-sm-px);
+  --radius-md: var(--radius-md-px);
+  --radius-lg: var(--radius-lg-px);
+  --radius-xl: var(--radius-xl-px);
+  --radius-2xl: var(--radius-xl-px);
+  --radius-3xl: var(--radius-xl-px);
+  --radius-4xl: var(--radius-xl-px);
+
+  /* Hover and press: background eases in over 120 ms. */
+  --default-transition-duration: 120ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    background: var(--abyss);
+    font-size: 16px;
+  }
+  /*
+    The water column, fixed while the page scrolls. Sunlight is strongest just
+    under the surface where the light shafts start, and the water loses red
+    and green with depth, so it turns from teal blue to deep navy. Many close
+    stops keep the fall-off smooth and free of banding.
+  */
+  body {
+    background:
+      radial-gradient(120% 55% at 50% -8%, rgb(56 170 214 / 0.22) 0%, rgb(56 170 214 / 0.08) 45%, transparent 75%),
+      radial-gradient(70% 40% at 15% 0%, rgb(34 211 238 / 0.07) 0%, transparent 70%),
+      linear-gradient(
+        180deg,
+        var(--water-0) 0%,
+        var(--water-1) 14%,
+        var(--water-2) 30%,
+        var(--water-3) 48%,
+        var(--water-4) 66%,
+        var(--water-5) 84%,
+        var(--abyss) 100%
+      );
+    background-attachment: fixed;
+    color: var(--foreground);
+    min-height: 100dvh;
+    line-height: 1.5;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(34 211 238 / 0.5);
+    outline-offset: 2px;
+  }
+}
+
+/* --- Surfaces ------------------------------------------------------------ */
+
+/* Solid, so background motion never passes behind a reading. */
+.panel {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl-px);
+  box-shadow: inset 0 1px 0 var(--light-line); /* the only hint of light from above */
+}
+
+.well {
+  background: var(--sidebar);
+  border-radius: var(--radius-lg-px);
+}
+
+.panel-title {
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.screen-title {
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.caption {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted-foreground);
+}
+
+/* Numbers: Geist Sans with tabular figures, so digits do not jump. */
+.value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Code and clocks only: service names, IP addresses, the latency test clock. */
+.code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.lift {
+  background: var(--popover);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgb(1 11 22 / 0.5);
+}
+
+/* Diagonal stripes are texture, not color: no-coral cells and the standoff floor band. */
+.hatch {
+  background-image: repeating-linear-gradient(45deg, var(--muted-foreground) 0 2px, transparent 2px 7px);
+}
+
+/* Background layers: behind content, no clicks, hidden from screen readers. */
+.backdrop-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* --- Motion (THEME.md section 10) ---------------------------------------- */
+
+/* New, unacknowledged alarm: the banner's icon block flashes at 1 Hz. */
+@keyframes alarm-flash {
+  0%,
+  49.9% {
+    background-color: var(--flash-on);
+    color: var(--flash-on-ink);
+  }
+  50%,
+  100% {
+    background-color: var(--flash-off);
+    color: var(--flash-off-ink);
+  }
+}
+.alarm-flash {
+  animation: alarm-flash 1s steps(1, end) infinite;
+}
+
+/* The tile ring flashes with its banner until acknowledged. */
+@keyframes ring-flash {
+  0%,
+  49.9% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.ring-flash {
+  animation: ring-flash 1s steps(1, end) infinite;
+}
+
+/* A cleared banner slides up out of the stack. */
+@keyframes banner-leave {
+  to {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+.banner-leave {
+  animation: banner-leave var(--dur-base) var(--ease-drain) forwards;
+}
+
+/* Link dot while connecting: fades in and out every 2 s. */
+@keyframes link-fade {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+.link-connecting {
+  animation: link-fade 2s ease-in-out infinite;
+}
+
+/* Stale reading: fades to 45% over 300 ms; fresh data snaps back in 120 ms. */
+.reading {
+  transition: opacity var(--dur-quick) var(--ease-settle);
+}
+.reading[data-stale="true"] {
+  opacity: 0.45;
+  transition-duration: var(--dur-slow);
+}
+
+/* Mode button while sending: a thin outline traces around it. */
+@keyframes trace {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+.trace-outline {
+  animation: trace 1.2s linear infinite;
+}
+
+/* Counter roll: old number slides up, new one slides in. */
+@keyframes roll-out {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+@keyframes roll-in {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.roll-out {
+  animation: roll-out var(--dur-base) var(--ease-drain) forwards;
+}
+.roll-in {
+  animation: roll-in var(--dur-base) var(--ease-settle) forwards;
+}
+
+.reduced-motion-only {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Alarms do not flash: a 3 px solid ring and a bold "New" tag instead. */
+  .alarm-flash,
+  .ring-flash,
+  .link-connecting,
+  .trace-outline,
+  .roll-out,
+  .roll-in,
+  .banner-leave {
+    animation: none;
+  }
+  .roll-out {
+    display: none;
+  }
+  .reduced-motion-only {
+    display: inline-flex !important;
+  }
+}
+
+/* Toasts appear in place. */
+[data-sonner-toast] {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* --- Map (dark) ---------------------------------------------------------- */
+
+.leaflet-container.leaflet-container {
+  background: var(--map-bg);
+  font-family: var(--font-sans);
+  color: var(--foreground);
+}
+.leaflet-tooltip {
+  background: var(--popover);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm-px);
+  box-shadow: 0 8px 24px rgb(1 11 22 / 0.5);
+  font-size: 14px;
+}
+.leaflet-tooltip-top::before {
+  border-top-color: var(--popover);
+}
+.leaflet-tooltip.chart-label {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 4px;
+  text-shadow: 0 0 3px var(--map-bg), 0 0 3px var(--map-bg);
+}
+.leaflet-tooltip.chart-label::before {
+  display: none;
+}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+  background: var(--popover) !important;
+  color: var(--muted-foreground) !important;
+  border-color: var(--muted-foreground) !important;
+}
+.leaflet-control-attribution a {
+  color: var(--primary) !important;
+}
+.leaflet-bar {
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md-px) !important;
+  overflow: hidden;
+  box-shadow: none !important;
+}
+.leaflet-bar a {
+  background: var(--popover) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
+  width: 44px !important;
+  height: 44px !important;
+  line-height: 44px !important;
+  font-size: 22px !important;
+}
+.leaflet-bar a:hover {
+  background: var(--accent) !important;
+}

@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

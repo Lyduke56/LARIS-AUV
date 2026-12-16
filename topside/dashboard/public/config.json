@@ -1,0 +1,45 @@
+{
+  "source": "mock",
+  "vehicle": {
+    "api": "http://192.168.2.2:8000",
+    "ws": "ws://192.168.2.2:8000"
+  },
+  "topside": {
+    "api": "",
+    "ws": ""
+  },
+  "video": {
+    "whep": "http://192.168.2.2:8889/cam0/whep",
+    "overlayDelayMs": 150
+  },
+  "map": {
+    "tiles": "/tiles/{z}/{x}/{y}.png",
+    "defaultLat": 10.2906,
+    "defaultLon": 124.0012,
+    "defaultZoom": 19,
+    "positionErrorBaseM": 1,
+    "positionErrorPerM": 0.1
+  },
+  "survey": {
+    "commandedStandoffM": 1.1,
+    "standoffOptionsM": [
+      1.1,
+      1.3,
+      1.5,
+      2.0
+    ],
+    "maxTransectLengthM": 30,
+    "segmentLengthM": 5,
+    "swathWidthM": 2.5,
+    "minAreaM2": 1000,
+    "cotsThresholdPerHa": 10,
+    "cotsUpperPerHa": 15
+  },
+  "control": {
+    "rateHz": 20,
+    "deadzone": 0.08
+  },
+  "ui": {
+    "staleAfterMs": 3000
+  }
+}
