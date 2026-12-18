@@ -4,7 +4,7 @@
 
 This README is the team's working guide: what to install, how to run what exists, how to name branches and commits, and how the dashboard code is organized. Requirements, pin maps, algorithms and test targets are in the [Software Handoff](docs/LARIS_Software_Handoff.md).
 
-**What exists today (19 December 2026):** the message contracts and the topside dashboard, which runs on a simulated vehicle. The vehicle services, firmware, topside API, post-dive pipeline and ML pipeline are not started.
+**What exists on 19 December 2026:** the message contracts and the topside dashboard, which runs on a simulated vehicle. The vehicle services, firmware, topside API, post-dive pipeline and ML pipeline are not started.
 
 The branch, commit, review and atomic design rules below are the team default. To change one, open a pull request that edits this file.
 
