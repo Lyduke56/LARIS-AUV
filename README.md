@@ -2,11 +2,29 @@
 
 **LARIS** is a tethered, semi-autonomous underwater drone that surveys coral reef transects down to 10 m. It detects healthy coral, bleached coral, crown-of-thorns starfish (COTS) and marine debris on board, and sends telemetry, video and alarms up a 45 m cable to a laptop on the boat.
 
-This README is the team's working guide: what to install, how to run what exists, how to name branches and commits, and how the dashboard code is organized. Requirements, pin maps, algorithms and test targets are in the [Software Handoff](docs/LARIS_Software_Handoff.md).
+This README is the team's working guide: what to install, how to run what exists, how to name branches and commits, and how the dashboard code is organized. Requirements, pin maps, algorithms and test targets are in the [Software Spec, Revision 3](docs/LARIS_Software_Spec_Rev3.md), called **Rev 3** below. It follows the final manuscript.
 
 **What exists on 19 December 2026:** the message contracts and the topside dashboard, which runs on a simulated vehicle. The vehicle services, firmware, topside API, post-dive pipeline and ML pipeline are not started.
 
 The branch, commit, review and atomic design rules below are the team default. To change one, open a pull request that edits this file.
+
+### Which document to follow
+
+When two documents disagree, the higher one wins:
+
+1. [Decisions](docs/decisions.md), the team's recorded decisions.
+2. [Rev 3](docs/LARIS_Software_Spec_Rev3.md), 19 December 2026.
+3. [Software Handoff](docs/LARIS_Software_Handoff.md), 16 December 2026. Use it only for details Rev 3 leaves out, such as proposed byte layouts, database column types and the repository layout. Rev 3 section 4.10 has the current list of database tables.
+
+Rev 3 labels each value. The label tells you what to do:
+
+| Label | Meaning | What to do |
+| --- | --- | --- |
+| DECIDED | Stated in the manuscript or by the team | Build it |
+| CAD | Taken from the drawings, not measured | Use it, but keep it in configuration |
+| OPEN | Not specified yet | Keep it in configuration. Do not guess in code |
+| CONFLICT | Sources disagree | Ask for a team decision before building it |
+| SUPERSEDED | Replaced by a later decision | Never build it. Rev 3 section 15 has the list |
 
 ---
 
@@ -44,7 +62,7 @@ The branch, commit, review and atomic design rules below are the team default. T
 │ RASPBERRY PI 5 (vehicle)                                 │
 │  laris-core    API, mission logic, logging, serial link  │
 │  laris-vision  cameras, YOLOv8s on Hailo-8, tracking     │
-│  laris-video   MediaMTX                                  │
+│  laris-video   H.264 encoding, MediaMTX                  │
 └───────────────────────────▲──────────────────────────────┘
                             │ UART, COBS frames with CRC
 ┌───────────────────────────▼──────────────────────────────┐
@@ -59,15 +77,36 @@ The ESP32 runs the control loops and the failsafe, so the vehicle stays safe if 
 | --- | --- | --- | --- |
 | **Message contracts** | Pydantic v2, generated TypeScript types | [`contracts/`](contracts/) | Built |
 | **Dashboard** | Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Zustand, Leaflet | [`topside/dashboard/`](topside/dashboard/) | Built, on simulated data |
-| **Topside API** | FastAPI | `topside/api/` | Not started |
-| **Vehicle services** | Python 3.11+, FastAPI, ZeroMQ, OpenCV, SQLite | `vehicle/` | Not started |
+| **Topside API** | FastAPI, offline MBTiles maps, USB GPS | `topside/api/` | Not started |
+| **Vehicle services** | Headless Raspberry Pi OS 64-bit, Python 3.11+, systemd, ZeroMQ | `vehicle/` | Not started |
 | **Vehicle firmware** | ESP-IDF, FreeRTOS | `firmware/vehicle-esp32/` | Not started |
 | **Reel firmware** | ESP-IDF, FreeRTOS | `firmware/reel-esp32/` | Not started |
 | **Post-dive analysis** | Python, SAHI, YOLOv8s, statsmodels | `postdive/` | Not started |
-| **Machine learning** | Ultralytics, ONNX, Hailo Dataflow Compiler | `ml/` | Not started |
+| **Machine learning** | Ultralytics YOLOv8s, ONNX, Hailo Dataflow Compiler (INT8) | `ml/` | Not started |
 | **Developer tools** | Mock ESP32, replay, stereo calibration | `tools/` | Not started |
 
 Create a folder the first time you add code for that part, using the names above.
+
+### Vehicle services
+
+| Service | Job | Main libraries |
+| --- | --- | --- |
+| `laris-vision` | Both cameras, enhancement, detection, tracking, stereo standoff, distance along the transect, tape following, turbidity, keyframes | Picamera2, OpenCV, HailoRT, ByteTrack, pyzmq |
+| `laris-video` | Encodes the port camera and publishes it to the dashboard | libx264 or GStreamer x264enc, MediaMTX |
+| `laris-core` | REST and WebSocket server, mission logic, serial link, logging, tether link watchdog | FastAPI, Uvicorn, pyserial-asyncio, Pydantic v2, sqlite3 |
+
+The services restart by themselves and talk over ZeroMQ. If `laris-vision` stops, telemetry and control must keep working.
+
+### Backup plans
+
+| Main choice | Backup | Switch when |
+| --- | --- | --- |
+| Detection on the Hailo-8 | Detection on the laptop | Live detection is under 10 FPS, or the AI HAT+ fails |
+| LU2Net image enhancement | Red compensation, gray-world and CLAHE on the CPU | LU2Net does not fit the frame budget beside YOLOv8s |
+| Camera-based distance (visual odometry) | Reel encoder payout | The camera estimate is unreliable |
+| Automatic reel | Hand payout with floats | The reel fails |
+
+Keep the detector behind an interface, so moving it to the laptop is a configuration change. Rev 3 section 14 lists the remaining backups.
 
 ---
 
@@ -83,7 +122,7 @@ Install these in order before cloning the repository.
 | 2 | [Node.js](https://nodejs.org/) | 22.13 or later in the 22 line, or 24 LTS | Runs the dashboard, linter and tests. npm comes with it |
 | 3 | [Python](https://www.python.org/downloads/) | 3.11 or later | Contracts and type generation now, vehicle and API code later |
 | 4 | [VS Code](https://code.visualstudio.com/) | Current | Shared editor. Add the ESLint, Tailwind CSS IntelliSense, Python and Ruff extensions |
-| 5 | Chrome or Edge | Current | The dashboard needs the browser Gamepad API |
+| 5 | Chrome or Edge | Current | The browsers the dashboard supports |
 
 Check the versions:
 
@@ -102,8 +141,9 @@ py --version      # macOS and Linux: python3 --version
 | If you work on | Also install |
 | --- | --- |
 | Vehicle or reel firmware | ESP-IDF, through its VS Code extension or the Windows installer. Everyone must use the same version, so record it in the firmware README when the folder is created |
-| Vehicle services on your laptop | ffmpeg and MediaMTX, for the video path |
-| Vehicle services on the Pi | Picamera2 and the Hailo runtime, from `apt` on Raspberry Pi OS. Create the virtual environment with `--system-site-packages` so Python can see them |
+| Video | MediaMTX, plus ffmpeg (for libx264) or GStreamer. Rev 3 allows either encoder |
+| Offline maps | QGIS, to make the MBTiles file |
+| Vehicle services on the Pi | Picamera2 and the Hailo runtime, from `apt` on headless Raspberry Pi OS 64-bit. Create the virtual environment with `--system-site-packages` so Python can see them |
 | Model training | Ultralytics on a machine with a GPU, or Google Colab |
 | Model export for the Hailo-8 | Hailo Dataflow Compiler. It needs x86 Linux, so use Ubuntu or WSL2 on Windows. The HailoRT version on the Pi must match the version the model was compiled for |
 
@@ -158,7 +198,7 @@ py --version      # macOS and Linux: python3 --version
    npm run dev
    ```
 
-Before your first change, read [Branch Naming](#7-branch-naming), [Commit Messages](#8-commit-messages) and the Handoff sections for your part. For dashboard work, also read [Atomic Design](#11-dashboard-architecture-atomic-design) and [THEME.md](topside/dashboard/THEME.md).
+Before your first change, read [Branch Naming](#7-branch-naming), [Commit Messages](#8-commit-messages) and the Rev 3 sections for your part. For dashboard work, also read [Atomic Design](#11-dashboard-architecture-atomic-design) and [THEME.md](topside/dashboard/THEME.md).
 
 ---
 
@@ -180,10 +220,12 @@ To switch only your own browser, use the Settings screen. Keep `mock` as the com
 | Service | Address | Status |
 | --- | --- | --- |
 | Dashboard during development | http://localhost:3000 | Works now |
-| Dashboard and topside API on the boat | http://localhost:8100 | API not started |
-| Vehicle API | http://192.168.2.2:8000 | Not started |
-| Vehicle video (MediaMTX WebRTC) | http://192.168.2.2:8889 | Not started |
-| Laptop on the tether | 192.168.2.1 | Static IP, set by hand |
+| Dashboard and topside API on the boat | http://localhost:8100 | API not started. Port proposed |
+| Vehicle API | http://192.168.2.2:8000 | Not started. IP decided, port proposed |
+| Vehicle video (MediaMTX WebRTC) | http://192.168.2.2:8889 | Not started. IP decided, port proposed |
+| Laptop on the tether | 192.168.2.1 | Proposed. Rev 3 leaves it open |
+
+The Pi's Ethernet port is forced to 100BASE-TX, because the reel's slip ring is rated for two pairs.
 
 ### Previewing the production build
 
@@ -205,7 +247,7 @@ Every message between the vehicle, the topside API and the dashboard is defined 
 ### Changing a message
 
 1. Create a `contracts` branch, for example `feature/contracts-vo-quality`.
-2. Edit `models.py`. If the Handoff does not define the field, mark it `PROPOSED` in a comment.
+2. Edit `models.py`. If Rev 3 does not define the field, mark it `PROPOSED` in a comment.
 3. Regenerate the types with the Python environment active:
    ```powershell
    cd topside/dashboard
@@ -236,23 +278,57 @@ WebSocket messages are wrapped as `{"type": "telemetry", "data": {...}}`. The to
 
 ### Decisions still open
 
-Five contract gaps are waiting for a team decision: SAFE mode in telemetry, the event and health models, the topside channel, the dive start and end commands, and outbreak status during a dive. The dashboard already uses a proposed answer for each, shown on its Home screen. When the team settles one, remove it from [`openGaps.ts`](topside/dashboard/src/lib/openGaps.ts) and update the Handoff in the same pull request.
+These block or change work that is coming up. Rev 3 section 16 has the full list of open items.
+
+| Decision needed | Affects | Until it is decided |
+| --- | --- | --- |
+| What does a STABILIZE setpoint command look like? | `ControlCommand`, `laris-core` | Keep the current `nudge` command, marked proposed |
+| Which density raises the outbreak flag, 10 or 15 COTS per hectare? One option is to show both levels | Post-dive, dashboard | Keep the value in configuration |
+| Which program opens the port camera? `laris-vision` captures it and `laris-video` encodes it, but only one process can open a camera | `laris-vision`, `laris-video` | The Handoff proposes that vision opens it and passes frames to the encoder |
+| How long must the tether link be silent before it counts as lost? | `laris-core`, firmware | Keep it in configuration. The simulator uses the Handoff's 2 s |
+| One dissolved oxygen probe or three? | Firmware | Write for one probe, with its address in configuration |
+| What is the class ID order? | ML, contracts | Read the `label` field, not `class_id` |
+
+The dashboard's Home screen lists five more contract gaps, each already running on a proposed answer: SAFE mode in telemetry, the event and health models, the topside channel, the dive start and end commands, and outbreak status during a dive.
+
+When the team settles any of these, record it in `docs/decisions.md`. If it is one of the five, remove it from [`openGaps.ts`](topside/dashboard/src/lib/openGaps.ts) in the same pull request.
 
 ---
 
 ## 6. What to Build Next
 
-This is the Handoff's fastest path to Increment 2, minus what is done. Put a name beside an item before starting it, so two people do not build the same thing.
+Put a name beside an item before starting it, so two people do not build the same thing.
 
-| Order | Work | Folder | Needs first | Handoff | First branch | Owner |
+### Bring the existing code in line with Rev 3
+
+The contracts and dashboard were built from the Handoff, before Rev 3. These differences remain:
+
+| Rev 3 asks for | Today | Rev 3 | Branch | Owner |
+| --- | --- | --- | --- | --- |
+| Cruise speed set for each pass (0.15, 0.25 or 0.35 m/s) | No speed field in `ControlCommand` or `TelemetryPayload`, and no control on screen | 2, 6 | `feature/contracts-pass-speed` | Unassigned |
+| Pause detection without stopping anything else | No command and no button | 4.1, 6 | `feature/contracts-detection-pause` | Unassigned |
+| A depth limit that can be lowered for pool tests | The Dive screen and simulator always use 10 m | 5.5, 9 | `feature/contracts-depth-limit` | Unassigned |
+| Transect length capped at 30 m in the schema | Only the dashboard caps it. `ControlCommand` accepts any length above 0 | 2 | `bugfix/contracts-transect-cap` | Unassigned |
+| Submerged depth for the lamps kept in configuration | 0.3 m is written into the Dive screen and simulator | 9, 16 | `bugfix/dashboard-submerged-depth` | Unassigned |
+| An alert when the Pi overheats | Settings shows the temperature, but there is no alert text for it | 9 | `feature/dashboard-overheat-alert` | Unassigned |
+| No gamepad ([decision 1](docs/decisions.md#1-no-gamepad)) | Gamepad sticks and buttons still work on the Dive screen, and Settings has a gamepad section | 8.1, 15 | `feature/dashboard-remove-gamepad` | Unassigned |
+| No single outbreak trigger until the team decides | Configuration uses 10, and 15 as an upper level | 11 | Needs a decision | Unassigned |
+
+The first three change message contracts. Finish them before `laris-core`, so the vehicle side is written once.
+
+### New parts for Increment 2
+
+| Order | Work | Folder | Needs first | Rev 3 | First branch | Owner |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `protocol.yaml` and the serial codec for the Pi and ESP32 | `contracts/` | Nothing | 8.3 | `feature/contracts-serial-codec` | Unassigned |
-| 2 | Mock ESP32 that speaks the serial protocol | `tools/mock_esp32/` | 1 | 8.3 | `feature/tools-mock-esp32` | Unassigned |
-| 3 | `laris-core` with `/ws/telemetry` and `/ws/control` | `vehicle/laris_core/` | 1 and 2 | 8.2, 9.1 | `feature/vehicle-core-telemetry` | Unassigned |
-| 4 | ESC PWM test firmware with the 1.7 kgf cap | `firmware/vehicle-esp32/` | ESC range confirmed on the bench | 4.3, 9.3 | `feature/firmware-esc-pwm` | Unassigned |
-| 5 | YOLOv8s compiled for the Hailo-8 and benchmarked on the Pi | `ml/` | A trained baseline model | 3.4 | `feature/ml-hef-export` | Unassigned |
+| 1 | `protocol.yaml` and the serial codec for the Pi and ESP32 | `contracts/` | Nothing | 5.5 | `feature/contracts-serial-codec` | Unassigned |
+| 2 | Mock ESP32 that speaks the serial protocol | `tools/mock_esp32/` | 1 | 5.5 | `feature/tools-mock-esp32` | Unassigned |
+| 3 | `laris-core` with `/ws/telemetry` and `/ws/control` | `vehicle/laris_core/` | 1, 2 and the contract changes above | 4.1, 6 | `feature/vehicle-core-telemetry` | Unassigned |
+| 4 | ESC PWM test firmware with the 1.7 kgf cap | `firmware/vehicle-esp32/` | ESC range confirmed on the bench | 5.2, 5.6 | `feature/firmware-esc-pwm` | Unassigned |
+| 5 | YOLOv8s compiled for the Hailo-8 and benchmarked on the Pi | `ml/` | A trained baseline model | 4.5 | `feature/ml-hef-export` | Unassigned |
 
 Items 1, 4 and 5 do not depend on each other, so three people can start at the same time.
+
+For item 1, Rev 3 leaves the byte layouts and the CRC-16 variant open. Start from the proposal in Handoff section 8.3, then add the fields Rev 3 introduces: commanded standoff and cruise speed in SETPOINT, and lamp override, tether link status and depth limit in AUX.
 
 ---
 
@@ -341,16 +417,17 @@ Rules:
 - Start it in lowercase, leave off the final period, and keep the whole first line under 72 characters.
 - Make one logical change per commit. Do not mix a file move with a behavior change.
 - If the reason is not obvious, leave a blank line and explain why in the body.
-- Name the Handoff or manuscript section when the commit implements a requirement.
+- Name the Rev 3 or manuscript section when the commit implements a requirement.
 - Mark a change that breaks other parts with `!`, and say what others must do.
 
 A commit with a body:
 
 ```text
-fix(firmware): debounce the low battery cutoff
+fix(vehicle): hold the last heading when the tape is lost
 
-Thruster current pulls the pack voltage down for a moment, which
-ended dives early. Require 2 s below the threshold (Handoff 7).
+The tape correction kept its final value after the tape left the
+view, so the vehicle kept turning. Clear it and hold the last
+heading until the tape returns (Rev 3, 4.8).
 ```
 
 A breaking change:
@@ -389,7 +466,7 @@ Give the pull request a title in the commit format, since it becomes the commit 
 ## What changed
 
 ## Why
-Handoff or manuscript section, or the issue it closes (Closes #12).
+Rev 3 or manuscript section, or the issue it closes (Closes #12).
 
 ## How it was tested
 Simulator, mock ESP32, bench, pool or field, and what you saw.
@@ -398,7 +475,7 @@ Simulator, mock ESP32, bench, pool or field, and what you saw.
 For dashboard changes.
 
 ## Follow-up
-Anything left out, and any OPEN or CHECK value this depends on.
+Anything left out, and any OPEN, CAD or CONFLICT value this depends on.
 ```
 
 ### Review and merge
@@ -414,15 +491,16 @@ The repository owner should turn on branch protection for `main` in GitHub: requ
 
 - [ ] It does what the issue asked, on the simulator or on hardware.
 - [ ] The checks for that part pass.
-- [ ] Values that are OPEN or CHECK in the Handoff are in configuration, not in code.
-- [ ] Data the tests need is logged (Handoff section 11).
+- [ ] Values that are OPEN or CAD in Rev 3 are in configuration, not in code.
+- [ ] Nothing it adds is on the superseded list (Rev 3 section 15).
+- [ ] Data the tests need is logged (Rev 3 section 12).
 - [ ] Documents that describe the changed behavior are updated.
 
 ---
 
 ## 10. Task Tracking & Milestones
 
-Track work in GitHub Issues, one issue per task. Title each with the area and the result, for example `vehicle: telemetry reaches the dashboard at 10 Hz`. In the body, give the Handoff section, what "finished" looks like, and anything it is waiting for.
+Track work in GitHub Issues, one issue per task. Title each with the area and the result, for example `vehicle: telemetry reaches the dashboard at 10 Hz`. In the body, give the Rev 3 section, what "finished" looks like, and anything it is waiting for.
 
 | Label group | Values |
 | --- | --- |
@@ -432,7 +510,7 @@ Track work in GitHub Issues, one issue per task. Title each with the area and th
 
 Use a board with four columns: **To do**, **In progress**, **In review**, **Done**. Assign yourself before starting, and keep at most two issues in progress per person.
 
-Use the `decision` label for questions the whole team must answer, such as the open items in Handoff section 17. Record the answer in the Handoff and then close the issue.
+Use the `decision` label for questions the whole team must answer, such as the [open decisions](#decisions-still-open). Record the answer in `docs/decisions.md` and then close the issue.
 
 ### Milestones
 
@@ -598,7 +676,7 @@ If you change a color in `globals.css`, change its copy in `theme.ts` too.
 
 ### Moving the existing components
 
-Move one level per pull request, starting with atoms, because higher levels import lower ones. Do it when few dashboard branches are open. Use `git mv`, and commit the moves separately from code changes so the history stays readable.
+Move one level per pull request, starting with atoms, because higher levels import lower ones. Remove the gamepad code first, so it is not moved and then deleted. Do it when few dashboard branches are open. Use `git mv`, and commit the moves separately from code changes so the history stays readable.
 
 **1. Atoms** (`refactor/dashboard-atoms`)
 
@@ -630,15 +708,14 @@ Move one level per pull request, starting with atoms, because higher levels impo
 
 | Now | Move to |
 | --- | --- |
-| `Instruments`, `ModeControls`, `NudgePad`, `LampControl`, `TransectPanel`, `ReelPanel`, `LiveProfile`, `VideoPanel`, `DetectionOverlay`, `HeadingTape`, `GamepadBridge` in `dive/` | `organisms/dive/` |
+| `Instruments`, `ModeControls`, `NudgePad`, `LampControl`, `TransectPanel`, `ReelPanel`, `LiveProfile`, `VideoPanel`, `DetectionOverlay`, `HeadingTape` in `dive/` | `organisms/dive/` |
 | Everything in `map/` | `organisms/map/` |
 | `HeatStrip`, `OutbreakCard`, `SegmentTable` in `postdive/` | `organisms/postdive/` |
 | `FailsafeBanner`, `SurfaceLine`, `Caustics`, `Bubbles`, `ReefScene` in `shell/` | `organisms/shell/` |
 | `OpenGapsBox.tsx` | `organisms/home/` |
-| The seven section components inside `app/settings/page.tsx` | `organisms/settings/`, one file each |
+| The six section components inside `app/settings/page.tsx` | `organisms/settings/`, one file each |
 | `shell/LinkProvider.tsx` | `providers/` |
 | `dive/useCanvasSize.ts` | `src/lib/hooks.ts` |
-| `GAMEPAD_BUTTONS` in `dive/GamepadBridge.tsx`, which Settings also uses | `src/lib/gamepad.ts` |
 
 **4. Templates** (`refactor/dashboard-templates`)
 
@@ -712,15 +789,45 @@ ESLint does not catch hooks in `lib/` that read the store for you, or organisms 
 
 ## 13. Safety, Configuration & Data Rules
 
-1. **The ESP32 owns safety.** Never move a failsafe or the 1.00 m standoff floor to the Pi or the dashboard. They may show a limit, but the ESP32 enforces it.
+1. **The ESP32 owns safety.** Never move a failsafe or the 1.00 m standoff floor to the Pi or the dashboard. They may show a limit, but the ESP32 enforces it. [The failsafe table](#failsafe-behavior) is below.
 2. **The vehicle starts stopped.** Firmware boots with thrusters stopped and lamps off, because power comes on as soon as the loop plug is fitted.
 3. **Show only confirmed states.** The dashboard shows a mode as active after the ESP32 reports it, not when the button is pressed.
-4. **Never guess an unknown value.** Values marked OPEN or CHECK in the Handoff go in configuration, with a comment naming the test that will settle them. Dashboard values go in `public/config.json`, and vehicle values in `vehicle/config/laris.toml`.
+4. **Never guess an unknown value.** Values marked OPEN or CAD in Rev 3 go in configuration, with a comment naming the test that will settle them. Dashboard values go in `public/config.json`, and vehicle values in `vehicle/config/laris.toml`.
 5. **Stay offline.** Nothing that runs on the boat or the vehicle may need the internet.
 6. **Use the same image enhancement everywhere.** Training and the vehicle import one shared module, or the accuracy results are not valid.
 7. **Keep large files out of Git.** Do not commit datasets, model weights (`.pt`, `.onnx`, `.hef`), dive databases, keyframes, videos or map tiles. Add them to `.gitignore` in the pull request that creates the folder.
 8. **Keep secrets out of Git.** This includes dataset API keys, Wi-Fi passwords and Pi logins. Everything in `public/config.json` is visible to anyone who opens the dashboard.
 9. **Check with Reef Without Borders before sharing their images or dive data** outside the team.
+
+### Failsafe behavior
+
+These rules are decided, except for the tether link timeout and the humidity threshold, which are still open. Any change to them needs two approvals.
+
+| Condition | What the ESP32 does |
+| --- | --- |
+| Leak strip wet | Ends the dive |
+| No Pi heartbeat for 0.5 s | Ends the dive |
+| Tether link lost, reported by the Pi | Ends the dive |
+| Either pack at 3.3 V per cell | Ends the dive |
+| Either pack at 3.5 V per cell | Warns, and the dive continues |
+| Humidity inside the hull rising | Warns, and the dive continues |
+| Depth at 10 m | Blocks further descent and climbs |
+| Standoff below 1.00 m | Full upward thrust until 1.10 m |
+| No stereo range for 1 s | Climbs at 0.1 m/s |
+| Speed below 0.05 m/s, or reversing | Holds depth and never descends |
+
+Ending the dive always means the same thing: thrusters stop, lamps go off, the dashboard is alerted, the vehicle floats up, and the event is logged. The older rule of holding for 2 s and surfacing at 30 s is superseded.
+
+### Never build
+
+Rev 3 section 15 is the full list. These are the ones most likely to come back by accident:
+
+- Gamepad control, a manual piloting mode, sideways motion or station-keeping
+- SLAM or 3D mapping
+- Any removal or injection of COTS, or trash collection
+- Failsafes that run on the Pi
+- A live COTS density alert from a single transect
+- Detection classes beyond the four in scope
 
 ---
 
@@ -763,7 +870,9 @@ ESLint does not catch hooks in `lib/` that read the store for you, or organisms 
 
 | Document | Read it for |
 | --- | --- |
-| [Software Handoff](docs/LARIS_Software_Handoff.md) | Requirements, interfaces, algorithms, failsafes, test targets |
+| [Decisions](docs/decisions.md) | What the team has settled since Rev 3 |
+| [Software Spec, Revision 3](docs/LARIS_Software_Spec_Rev3.md) | Requirements, interfaces, pin map, algorithms, failsafes, test targets |
+| [Software Handoff](docs/LARIS_Software_Handoff.md) | Proposed details that Rev 3 leaves out |
 | [Dashboard README](topside/dashboard/README.md) | Dashboard endpoints and live mode |
 | [Dashboard theme](topside/dashboard/THEME.md) | Colors, type, motion and the reasons behind them |
 

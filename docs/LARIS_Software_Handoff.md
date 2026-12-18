@@ -1,5 +1,7 @@
 # LARIS Semi-AUV: Software Development Handoff
 
+> **Newer document available.** [Software Spec, Revision 3](LARIS_Software_Spec_Rev3.md) (19 December 2026) replaces this handoff wherever the two differ. Use this file only for details Rev 3 leaves out.
+
 Basis: Final Manuscript, "LARIS: Localized Autonomous Coral Reef Assessment and COTS Outbreak Detection Using an AI-driven Submersible Drone" (CpE project design proposal, CIT-U)
 Team: Peteros, Wilfred Justin; Rosal, Clyde Justine; Tadiamon, Sean Richard
 Adviser: Engr. Jundith D. Alterado
