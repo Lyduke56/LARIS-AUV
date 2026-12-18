@@ -4,44 +4,8 @@ import type { SetpointNudge } from "@/contracts";
 
 export const ZERO_NUDGE: SetpointNudge = { surge: 0, heave_rate: 0, yaw_rate: 0 };
 
-/** Deadzone with rescaling so output still reaches +-1 at full deflection. */
-export function applyDeadzone(v: number, dz: number): number {
-  const a = Math.abs(v);
-  if (a <= dz) return 0;
-  return Math.sign(v) * Math.min(1, (a - dz) / (1 - dz));
-}
-
 export function clamp(v: number, lo: number, hi: number) {
   return Math.min(hi, Math.max(lo, v));
-}
-
-/**
- * Standard-mapping gamepad axes to a nudge (Handoff 10.3):
- * left stick vertical = surge, left stick horizontal = heading rate,
- * right stick vertical = depth/standoff rate. Gamepad Y axes are +1 down,
- * so they are inverted (stick up = forward, stick up = rise).
- */
-export function axesToNudge(axes: readonly number[], deadzone: number): SetpointNudge {
-  const lx = axes[0] ?? 0;
-  const ly = axes[1] ?? 0;
-  const ry = axes[3] ?? 0;
-  return {
-    surge: applyDeadzone(-ly, deadzone),
-    yaw_rate: applyDeadzone(lx, deadzone),
-    heave_rate: applyDeadzone(-ry, deadzone),
-  };
-}
-
-export function addNudges(a: SetpointNudge, b: SetpointNudge): SetpointNudge {
-  return {
-    surge: clamp(a.surge + b.surge, -1, 1),
-    heave_rate: clamp(a.heave_rate + b.heave_rate, -1, 1),
-    yaw_rate: clamp(a.yaw_rate + b.yaw_rate, -1, 1),
-  };
-}
-
-export function isZeroNudge(n: SetpointNudge) {
-  return n.surge === 0 && n.heave_rate === 0 && n.yaw_rate === 0;
 }
 
 /** COTS per hectare (MS 6.6 step 7). */

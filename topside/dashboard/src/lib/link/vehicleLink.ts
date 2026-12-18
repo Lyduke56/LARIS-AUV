@@ -12,7 +12,7 @@ import type { AnyEnvelope, ControlCommand, SetpointNudge } from "@/contracts";
 import type { AppConfig } from "../config";
 import { topsideWsUrl } from "../config";
 import { pushDetections } from "../detectionBuffer";
-import { addNudges, isZeroNudge, ZERO_NUDGE } from "../domain";
+import { ZERO_NUDGE } from "../domain";
 import { MockVehicle } from "../mock/mockVehicle";
 import { useLaris } from "../store";
 import { logUsability } from "../usability";
@@ -26,7 +26,6 @@ class VehicleLink {
   private topsideSocket: ReconnectingSocket | null = null;
   private healthTimer: ReturnType<typeof setInterval> | null = null;
   private padNudge: SetpointNudge = ZERO_NUDGE;
-  private gamepadNudge: SetpointNudge = ZERO_NUDGE;
   private wasOpen = false;
   mock: MockVehicle | null = null;
 
@@ -97,11 +96,6 @@ class VehicleLink {
     this.pushNudge();
   }
 
-  setGamepadNudge(n: SetpointNudge) {
-    this.gamepadNudge = n;
-    this.pushNudge();
-  }
-
   /** Settings test hook: stop all control traffic to rehearse tether loss. */
   pauseControl(paused: boolean) {
     this.post({ type: "pause", paused });
@@ -123,20 +117,15 @@ class VehicleLink {
 
   private pushNudge() {
     const mode = useLaris.getState().telemetry?.mode;
-    const n = mode === "STABILIZE" ? addNudges(this.padNudge, this.gamepadNudge) : ZERO_NUDGE;
+    const n = mode === "STABILIZE" ? this.padNudge : ZERO_NUDGE;
     this.post({ type: "nudge", nudge: n });
-  }
-
-  get nudging() {
-    return !isZeroNudge(addNudges(this.padNudge, this.gamepadNudge));
   }
 
   private onVisibility = () => {
     const hidden = document.visibilityState === "hidden";
     if (hidden) {
-      // Never leave a stick value latched while nobody is watching.
+      // Never leave a held button latched while nobody is watching.
       this.padNudge = ZERO_NUDGE;
-      this.gamepadNudge = ZERO_NUDGE;
       this.pushNudge();
     }
     this.post({ type: "hidden", hidden });

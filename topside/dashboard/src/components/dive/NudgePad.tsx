@@ -12,10 +12,10 @@ type Axis = keyof SetpointNudge;
 const ZERO: SetpointNudge = { surge: 0, heave_rate: 0, yaw_rate: 0 };
 
 /**
- * On-screen setpoint nudges for STABILIZE (the main input for non-technical
- * operators; the gamepad is optional). Press and hold to move, release to stop.
+ * On-screen setpoint nudges for STABILIZE, the only way to move LARIS by hand
+ * (docs/decisions.md 1). Press and hold to move, release to stop.
  */
-export function NudgePad({ gamepad }: { gamepad: React.ReactNode }) {
+export function NudgePad() {
   const mode = useLaris((s) => s.telemetry?.mode);
   const enabled = mode === "STABILIZE";
   const [held, setHeld] = useState<SetpointNudge>(ZERO);
@@ -57,7 +57,6 @@ export function NudgePad({ gamepad }: { gamepad: React.ReactNode }) {
         <h2 id="move-title" className="panel-title">
           Move <span className="text-base font-normal text-ink-2">in Stabilize only</span>
         </h2>
-        {gamepad}
       </header>
       <div className="grid grid-cols-[1fr_1fr_1fr_0.2fr_1fr] gap-2 p-4 pb-0">
         <span />

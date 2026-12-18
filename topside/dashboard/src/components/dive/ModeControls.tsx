@@ -11,7 +11,7 @@ import { TOKENS } from "@/lib/theme";
 import { logUsability } from "@/lib/usability";
 import { cn } from "@/lib/utils";
 
-export function startTransect() {
+function startTransect() {
   const { plan } = useLaris.getState();
   vehicleLink.send({
     type: "start_transect",
