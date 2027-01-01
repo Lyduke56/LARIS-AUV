@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { ClipboardCheck, Flag } from "lucide-react";
 import { HoldButton } from "@/components/common/HoldButton";
-import { GamepadBridge } from "@/components/dive/GamepadBridge";
 import { PositionPanel, SurveyPanel, VehiclePanel, WaterPanel } from "@/components/dive/Instruments";
 import { LampControl } from "@/components/dive/LampControl";
 import { LiveProfile } from "@/components/dive/LiveProfile";
@@ -85,7 +84,7 @@ export default function DivePage() {
           <VideoPanel />
           <div className="grid gap-4 lg:grid-cols-2">
             <ModeControls />
-            <NudgePad gamepad={<GamepadBridge />} />
+            <NudgePad />
           </div>
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
             <TransectPanel />

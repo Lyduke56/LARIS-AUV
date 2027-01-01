@@ -4,10 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { Download, Trash2 } from "lucide-react";
 import { StatusTag } from "@/components/common/Status";
 import { choiceButton } from "@/components/dive/TransectPanel";
-import { GAMEPAD_BUTTONS } from "@/components/dive/GamepadBridge";
 import { Button } from "@/components/ui/button";
 import { setSourceOverride, type DataSource } from "@/lib/config";
-import { applyDeadzone, fmt, formatDuration } from "@/lib/domain";
+import { fmt, formatDuration } from "@/lib/domain";
 import { vehicleLink } from "@/lib/link/vehicleLink";
 import type { MockInjection } from "@/lib/mock/mockVehicle";
 import { downloadText } from "@/lib/postdive";
@@ -46,7 +45,6 @@ export default function SettingsPage() {
       <ConnectionSection />
       <SimulatorSection />
       <HealthSection />
-      <GamepadSection />
       <LatencySection />
       <VideoClockSection />
       <UsabilitySection />
@@ -174,71 +172,6 @@ function HealthSection() {
           />
         </>
       )}
-    </Section>
-  );
-}
-
-function GamepadSection() {
-  const deadzone = useLaris((s) => s.config.control.deadzone);
-  const [pad, setPad] = useState<{ id: string; axes: number[]; buttons: boolean[] } | null>(null);
-  useEffect(() => {
-    let raf = 0;
-    let last = 0;
-    const loop = (t: number) => {
-      raf = requestAnimationFrame(loop);
-      if (t - last < 60) return;
-      last = t;
-      const gp = Array.from(navigator.getGamepads?.() ?? []).find((p) => p && p.connected);
-      setPad(gp ? { id: gp.id, axes: [...gp.axes], buttons: gp.buttons.map((b) => b.pressed) } : null);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-  const axisNames = ["Left stick X: heading", "Left stick Y: forward/back", "Right stick X: unused", "Right stick Y: rise/lower"];
-  return (
-    <Section title="Gamepad (optional)" note={`Plug in an Xbox-style controller and press any button. Dead zone ${deadzone}.`}>
-      {!pad ? (
-        <p className="text-base text-ink-2">No gamepad detected.</p>
-      ) : (
-        <div className="space-y-2">
-          <div className="truncate text-sm text-ink-2">{pad.id}</div>
-          {pad.axes.slice(0, 4).map((v, i) => {
-            const out = applyDeadzone(v, deadzone);
-            return (
-              <div key={i} className="grid grid-cols-[13rem_1fr_4rem] items-center gap-2 text-sm">
-                <span>{axisNames[i]}</span>
-                <div className="relative h-3 rounded-[var(--radius-tag)] border border-rule bg-well">
-                  <div className="absolute inset-y-0 left-1/2 w-px bg-ink" />
-                  <div
-                    className="absolute inset-y-0 bg-ink-2"
-                    style={{ left: `${50 + Math.min(0, out) * 50}%`, width: `${Math.abs(out) * 50}%` }}
-                  />
-                </div>
-                <span className="value text-right">{v.toFixed(2)}</span>
-              </div>
-            );
-          })}
-        </div>
-      )}
-      <table className="w-full text-base">
-        <tbody>
-          {GAMEPAD_BUTTONS.map((b) => (
-            <tr key={b.name} className="border-b border-rule last:border-b-0">
-              <td className="py-1.5 pr-3">
-                <span
-                  className={cn(
-                    "inline-flex size-8 items-center justify-center rounded-full border font-semibold",
-                    pad?.buttons[b.index] ? "border-signal bg-signal text-on-signal" : "border-rule text-ink",
-                  )}
-                >
-                  {b.name}
-                </span>
-              </td>
-              <td className="py-1.5">{b.action}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </Section>
   );
 }

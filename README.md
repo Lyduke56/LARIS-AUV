@@ -311,7 +311,6 @@ The contracts and dashboard were built from the Handoff, before Rev 3. These dif
 | Transect length capped at 30 m in the schema | Only the dashboard caps it. `ControlCommand` accepts any length above 0 | 2 | `bugfix/contracts-transect-cap` | Unassigned |
 | Submerged depth for the lamps kept in configuration | 0.3 m is written into the Dive screen and simulator | 9, 16 | `bugfix/dashboard-submerged-depth` | Unassigned |
 | An alert when the Pi overheats | Settings shows the temperature, but there is no alert text for it | 9 | `feature/dashboard-overheat-alert` | Unassigned |
-| No gamepad ([decision 1](docs/decisions.md#1-no-gamepad)) | Gamepad sticks and buttons still work on the Dive screen, and Settings has a gamepad section | 8.1, 15 | `feature/dashboard-remove-gamepad` | Unassigned |
 | No single outbreak trigger until the team decides | Configuration uses 10, and 15 as an upper level | 11 | Needs a decision | Unassigned |
 
 The first three change message contracts. Finish them before `laris-core`, so the vehicle side is written once.
@@ -671,12 +670,12 @@ If you change a color in `globals.css`, change its copy in `theme.ts` too.
 - [ ] Status colors appear only for vehicle or link status, always with an icon and a word.
 - [ ] Anything the operator presses is at least 44 px tall.
 - [ ] Missing values show as dashes, and old values show their age.
-- [ ] It works with a keyboard and with reduced motion turned on.
+- [ ] It works with a keyboard and with reduced motion turned on. The Move buttons are the exception ([decision 1](docs/decisions.md)).
 - [ ] It loads nothing from the internet. Fonts, icons and images ship with the build.
 
 ### Moving the existing components
 
-Move one level per pull request, starting with atoms, because higher levels import lower ones. Remove the gamepad code first, so it is not moved and then deleted. Do it when few dashboard branches are open. Use `git mv`, and commit the moves separately from code changes so the history stays readable.
+Move one level per pull request, starting with atoms, because higher levels import lower ones. Do it when few dashboard branches are open. Use `git mv`, and commit the moves separately from code changes so the history stays readable.
 
 **1. Atoms** (`refactor/dashboard-atoms`)
 

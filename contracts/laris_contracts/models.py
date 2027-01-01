@@ -169,7 +169,7 @@ class TopsideStatus(BaseModel):
 # --- Control (Section 8.1, with gap 4 additions) ----------------------------
 
 
-class SetpointNudge(BaseModel):  # gamepad or on-screen pad in STABILIZE
+class SetpointNudge(BaseModel):  # on-screen Move buttons in STABILIZE
     surge: float = Field(..., ge=-1.0, le=1.0)
     heave_rate: float = Field(..., ge=-1.0, le=1.0)  # positive = up
     yaw_rate: float = Field(..., ge=-1.0, le=1.0)  # positive = clockwise

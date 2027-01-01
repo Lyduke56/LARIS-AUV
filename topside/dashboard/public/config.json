@@ -36,8 +36,7 @@
     "cotsUpperPerHa": 15
   },
   "control": {
-    "rateHz": 20,
-    "deadzone": 0.08
+    "rateHz": 20
   },
   "ui": {
     "staleAfterMs": 3000

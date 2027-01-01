@@ -1,32 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { addNudges, applyDeadzone, axesToNudge, destinationPoint, fmt, outbreakStatus } from "./domain";
+import { destinationPoint, fmt, outbreakStatus } from "./domain";
 import { bleachBin } from "./palette";
-
-describe("applyDeadzone", () => {
-  it("zeroes small inputs and rescales the rest", () => {
-    expect(applyDeadzone(0.05, 0.08)).toBe(0);
-    expect(applyDeadzone(-0.08, 0.08)).toBe(0);
-    expect(applyDeadzone(1, 0.08)).toBe(1);
-    expect(applyDeadzone(-1, 0.08)).toBe(-1);
-    expect(applyDeadzone(0.54, 0.08)).toBeCloseTo(0.5, 5);
-  });
-});
-
-describe("axesToNudge", () => {
-  it("maps stick up to forward and rise", () => {
-    const n = axesToNudge([0, -1, 0, -1], 0.08);
-    expect(n.surge).toBe(1);
-    expect(n.heave_rate).toBe(1);
-    expect(n.yaw_rate).toBe(0);
-  });
-  it("maps left stick right to clockwise heading", () => {
-    expect(axesToNudge([1, 0, 0, 0], 0.08).yaw_rate).toBe(1);
-  });
-  it("adds pad and gamepad with clamping", () => {
-    const n = addNudges({ surge: 0.8, heave_rate: 0, yaw_rate: -1 }, { surge: 0.8, heave_rate: 0, yaw_rate: -1 });
-    expect(n).toEqual({ surge: 1, heave_rate: 0, yaw_rate: -1 });
-  });
-});
 
 describe("outbreakStatus", () => {
   it("withholds the flag below the minimum area", () => {

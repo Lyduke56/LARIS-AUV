@@ -3,7 +3,7 @@
 // tabs, which could starve /ws/control and trip the 2 s tether-loss failsafe
 // (Handoff 7). Worker timers keep the 20 Hz heartbeat running.
 //
-// Every message on /ws/control counts as the topside heartbeat. When the pilot
+// Every message on /ws/control counts as the topside heartbeat. When the operator
 // is nudging (and the tab is visible) the nudge itself is the heartbeat.
 
 import type { ControlCommand, SetpointNudge } from "@/contracts";

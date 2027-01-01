@@ -31,7 +31,7 @@ export type AppConfig = {
     logicPackCells: number;
     preDiveCellV: number;
   };
-  control: { rateHz: number; deadzone: number };
+  control: { rateHz: number };
   ui: { staleAfterMs: number };
 };
 
@@ -55,7 +55,7 @@ export const defaultConfig: AppConfig = {
     logicPackCells: 2,
     preDiveCellV: 4.0,
   },
-  control: { rateHz: 20, deadzone: 0.08 },
+  control: { rateHz: 20 },
   ui: { staleAfterMs: 3000 },
 };
 
